@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The same tests as ZuvoSign.Tests, run on .NET 10 against the netstandard2.0 build of the library (the build that
+    .NET Framework 4.6.2 and later, and older .NET, get from the package). The DI package is tested in ZuvoSign.Tests.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>ZuvoSign.Tests</RootNamespace>
+    <DefineConstants>$(DefineConstants);ZUVOSIGN_NETSTANDARD_BUILD</DefineConstants>
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007;CA1861;CA5394;xUnit1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../ZuvoSign.Tests/**/*.cs" Exclude="../ZuvoSign.Tests/obj/**;../ZuvoSign.Tests/bin/**;../ZuvoSign.Tests/DependencyInjectionTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <!-- The netstandard2.0 build uses IAsyncEnumerable from this package; on .NET 10 it forwards to the framework. -->
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/ZuvoSign/ZuvoSign.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="../../tools/ZuvoSign.Generator/ZuvoSign.Generator.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

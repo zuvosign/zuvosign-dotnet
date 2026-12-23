@@ -1,0 +1,31 @@
+<Project>
+  <!-- The one place for the version: the packages, the User-Agent (zuvosign-dotnet/<Version>) and the tests read it. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>ZuvoSign</Authors>
+    <Company>ZuvoSign</Company>
+    <Copyright>Copyright (c) 2026 ZuvoSign</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <Features>strict</Features>
+    <!-- English only: no translated resource folders of the test tools in bin/. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- net11.0 is built and tested when the .NET 11 SDK is present; the .NET 10 SDK builds everything else. -->
+    <!-- The SDK's version: NETCoreSdkVersion where it is already set here, else the name of the SDK's own folder. -->
+    <ZuvoSdkVersion>$(NETCoreSdkVersion)</ZuvoSdkVersion>
+    <ZuvoSdkVersion Condition="'$(ZuvoSdkVersion)' == ''">$([System.IO.Path]::GetFileName('$(MSBuildBinPath)'))</ZuvoSdkVersion>
+    <ZuvoSdkMajor>$([System.Text.RegularExpressions.Regex]::Match('$(ZuvoSdkVersion)', '^[0-9]+').Value)</ZuvoSdkMajor>
+    <ZuvoSdkMajor Condition="'$(ZuvoSdkMajor)' == ''">0</ZuvoSdkMajor>
+    <ZuvoNetTargets>net10.0</ZuvoNetTargets>
+    <ZuvoNetTargets Condition="$(ZuvoSdkMajor) &gt;= 11">net10.0;net11.0</ZuvoNetTargets>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

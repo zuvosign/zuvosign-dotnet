@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(ZuvoNetTargets)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>ZuvoSign.Tests</RootNamespace>
+    <!-- Test code: no XML docs needed, and test names read better with underscores. -->
+    <NoWarn>$(NoWarn);CA1707;CA1515;CA2007;CA1861;CA5394;xUnit1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/ZuvoSign/ZuvoSign.csproj" />
+    <ProjectReference Include="../../src/ZuvoSign.Extensions.DependencyInjection/ZuvoSign.Extensions.DependencyInjection.csproj" />
+    <!-- Built first, so the generator check runs the real tool without building it during the tests. -->
+    <ProjectReference Include="../../tools/ZuvoSign.Generator/ZuvoSign.Generator.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

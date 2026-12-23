@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- The example logs with plain message templates to stay short; a real app may prefer LoggerMessage. -->
+    <NoWarn>$(NoWarn);CA1848;CA1873</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- In your own project: dotnet add package ZuvoSign and dotnet add package ZuvoSign.Extensions.DependencyInjection -->
+    <ProjectReference Include="../../src/ZuvoSign/ZuvoSign.csproj" />
+    <ProjectReference Include="../../src/ZuvoSign.Extensions.DependencyInjection/ZuvoSign.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+
+</Project>
