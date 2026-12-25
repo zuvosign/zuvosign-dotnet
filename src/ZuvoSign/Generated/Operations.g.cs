@@ -62,6 +62,11 @@ internal static partial class Operations
     public static readonly Operation PostContacts = new("postContacts", "POST", "/v1/contacts", "contacts", "create", "Contacts", "CreateAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
     public static readonly Operation DeleteContactsById = new("deleteContactsById", "DELETE", "/v1/contacts/{id}", "contacts", "delete", "Contacts", "DeleteAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
     public static readonly Operation GetBrand = new("getBrand", "GET", "/v1/brand", "brand", "get", "Brand", "GetAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
+    public static readonly Operation GetLabels = new("getLabels", "GET", "/v1/labels", "labels", "list", "Labels", "ListAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
+    public static readonly Operation PostLabels = new("postLabels", "POST", "/v1/labels", "labels", "create", "Labels", "CreateAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
+    public static readonly Operation PatchLabelsById = new("patchLabelsById", "PATCH", "/v1/labels/{id}", "labels", "update", "Labels", "UpdateAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
+    public static readonly Operation DeleteLabelsById = new("deleteLabelsById", "DELETE", "/v1/labels/{id}", "labels", "delete", "Labels", "DeleteAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
+    public static readonly Operation PostEnvelopesByIdLabels = new("postEnvelopesByIdLabels", "POST", "/v1/envelopes/{id}/labels", "envelopes", "set_labels", "Envelopes", "SetLabelsAsync", multipart: false, binary: false, cursorParam: null, nextField: null);
 
     public static readonly IReadOnlyList<Operation> All = new[]
     {
@@ -113,6 +118,11 @@ internal static partial class Operations
         PostContacts,
         DeleteContactsById,
         GetBrand,
+        GetLabels,
+        PostLabels,
+        PatchLabelsById,
+        DeleteLabelsById,
+        PostEnvelopesByIdLabels,
     };
 }
 
@@ -227,6 +237,9 @@ public static class ErrorCodes
     /// <summary>HTTP 400. Use send or send_at, not both.</summary>
     public const string SendAndSendAt = "send_and_send_at";
 
+    /// <summary>HTTP 409. Sent with sender_copy false: the signed file went only to the people who signed. The original, the state, the dates and the certificate number stay readable.</summary>
+    public const string SignedFileWithSigners = "signed_file_with_signers";
+
     /// <summary>HTTP 400. auto_fields is not open for your account.</summary>
     public const string AutoFieldsOff = "auto_fields_off";
 
@@ -235,6 +248,9 @@ public static class ErrorCodes
 
     /// <summary>HTTP 400. Text tags are not open for your account.</summary>
     public const string TextTagsOff = "text_tags_off";
+
+    /// <summary>HTTP 400. notify, expiry_warning_days and reminder_hour are not open yet.</summary>
+    public const string SenderNoticesOff = "sender_notices_off";
 
     /// <summary>HTTP 400. A field names a person who is not in recipients.</summary>
     public const string FieldRecipient = "field_recipient";
@@ -404,6 +420,24 @@ public static class ErrorCodes
     /// <summary>HTTP 503. Embedded signing is not available right now.</summary>
     public const string EmbeddedUnavailable = "embedded_unavailable";
 
+    /// <summary>HTTP 400. Labels and the label, sent, completed and person filters are not open for your account.</summary>
+    public const string OrganiserOff = "organiser_off";
+
+    /// <summary>HTTP 409. A label with that name exists already (names are compared without case).</summary>
+    public const string LabelExists = "label_exists";
+
+    /// <summary>HTTP 409. 100 labels is the most there can be, or the envelope carries 10 labels already.</summary>
+    public const string LabelLimit = "label_limit";
+
+    /// <summary>HTTP 400. A label's name is 1 to 40 characters, without control characters or markup.</summary>
+    public const string LabelName = "label_name";
+
+    /// <summary>HTTP 400. The colour is not one of the eight.</summary>
+    public const string LabelColor = "label_color";
+
+    /// <summary>HTTP 403. Only the person who made a team label, or the team's Owner, can change it.</summary>
+    public const string LabelNotYours = "label_not_yours";
+
     /// <summary>Every documented code, in the order of the API document.</summary>
     public static IReadOnlyList<string> All { get; } = new[]
     {
@@ -420,9 +454,11 @@ public static class ErrorCodes
         NoSigner,
         NoRoom,
         SendAndSendAt,
+        SignedFileWithSigners,
         AutoFieldsOff,
         AutoFieldsAndFields,
         TextTagsOff,
+        SenderNoticesOff,
         FieldRecipient,
         FieldPosition,
         WitnessFor,
@@ -479,6 +515,12 @@ public static class ErrorCodes
         WebhooksPaused,
         WebhooksUnavailable,
         EmbeddedUnavailable,
+        OrganiserOff,
+        LabelExists,
+        LabelLimit,
+        LabelName,
+        LabelColor,
+        LabelNotYours,
     };
 }
 

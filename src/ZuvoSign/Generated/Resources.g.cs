@@ -66,6 +66,11 @@ public sealed partial class ZuvoSignClient
 
     /// <summary>The team's brand as signers see it.</summary>
     public BrandResource Brand => _brand ??= new BrandResource(this);
+
+    private LabelsResource? _labels;
+
+    /// <summary>The labels routes.</summary>
+    public LabelsResource Labels => _labels ??= new LabelsResource(this);
 }
 
 /// <summary>Envelopes: documents, the people who sign them and their fields.</summary>
@@ -222,6 +227,15 @@ public sealed partial class EnvelopesResource
     /// <returns>The API's answer.</returns>
     public Task<EnvelopesEmbeddedSigningResponse> EmbeddedSigningAsync(string id, string recipientId, EnvelopesEmbeddedSigningParams parameters, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.SendJsonAsync(Operations.PostEnvelopesByIdRecipientsByRecipientIdEmbeddedSigning, "/v1/envelopes/" + Paths.Segment("id", id) + "/recipients/" + Paths.Segment("recipient_id", recipientId) + "/embedded-signing", null, JsonBody.From(parameters, ZuvoSignJson.Context.EnvelopesEmbeddedSigningParams), ZuvoSignJson.Context.EnvelopesEmbeddedSigningResponse, options, cancellationToken);
+
+    /// <summary>Put labels on an envelope or take them off (POST /v1/envelopes/{id}/labels).</summary>
+    /// <param name="id">The id in the path.</param>
+    /// <param name="parameters">The body: only the properties you set are sent.</param>
+    /// <param name="options">Per request options: the Idempotency-Key of a write, a timeout, the number of retries.</param>
+    /// <param name="cancellationToken">Stops the request and any wait between retries.</param>
+    /// <returns>The API's answer.</returns>
+    public Task<Envelope> SetLabelsAsync(string id, EnvelopesSetLabelsParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.SendJsonAsync(Operations.PostEnvelopesByIdLabels, "/v1/envelopes/" + Paths.Segment("id", id) + "/labels", null, JsonBody.From(parameters, ZuvoSignJson.Context.EnvelopesSetLabelsParams), ZuvoSignJson.Context.Envelope, options, cancellationToken);
 }
 
 /// <summary>The people on an envelope.</summary>
@@ -611,4 +625,44 @@ public sealed partial class BrandResource
     /// <returns>The API's answer.</returns>
     public Task<BrandGetResponse> GetAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.SendJsonAsync(Operations.GetBrand, "/v1/brand", null, null, ZuvoSignJson.Context.BrandGetResponse, options, cancellationToken);
+}
+
+/// <summary>The labels routes.</summary>
+public sealed partial class LabelsResource
+{
+    private readonly ZuvoSignClient _client;
+
+    internal LabelsResource(ZuvoSignClient client) => _client = client;
+
+    /// <summary>List your labels (GET /v1/labels).</summary>
+    /// <param name="options">Per request options: the Idempotency-Key of a write, a timeout, the number of retries.</param>
+    /// <param name="cancellationToken">Stops the request and any wait between retries.</param>
+    /// <returns>The API's answer.</returns>
+    public Task<LabelsListResponse> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.SendJsonAsync(Operations.GetLabels, "/v1/labels", null, null, ZuvoSignJson.Context.LabelsListResponse, options, cancellationToken);
+
+    /// <summary>Make a label (POST /v1/labels).</summary>
+    /// <param name="parameters">The body: only the properties you set are sent.</param>
+    /// <param name="options">Per request options: the Idempotency-Key of a write, a timeout, the number of retries.</param>
+    /// <param name="cancellationToken">Stops the request and any wait between retries.</param>
+    /// <returns>The API's answer.</returns>
+    public Task<LabelsCreateResponse> CreateAsync(LabelsCreateParams parameters, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.SendJsonAsync(Operations.PostLabels, "/v1/labels", null, JsonBody.From(parameters, ZuvoSignJson.Context.LabelsCreateParams), ZuvoSignJson.Context.LabelsCreateResponse, options, cancellationToken);
+
+    /// <summary>Rename or recolour a label (PATCH /v1/labels/{id}).</summary>
+    /// <param name="id">The id in the path.</param>
+    /// <param name="parameters">The body: only the properties you set are sent.</param>
+    /// <param name="options">Per request options: the Idempotency-Key of a write, a timeout, the number of retries.</param>
+    /// <param name="cancellationToken">Stops the request and any wait between retries.</param>
+    /// <returns>The API's answer.</returns>
+    public Task<LabelsUpdateResponse> UpdateAsync(string id, LabelsUpdateParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.SendJsonAsync(Operations.PatchLabelsById, "/v1/labels/" + Paths.Segment("id", id), null, JsonBody.From(parameters, ZuvoSignJson.Context.LabelsUpdateParams), ZuvoSignJson.Context.LabelsUpdateResponse, options, cancellationToken);
+
+    /// <summary>Delete a label (it comes off every envelope; no envelope is deleted) (DELETE /v1/labels/{id}).</summary>
+    /// <param name="id">The id in the path.</param>
+    /// <param name="options">Per request options: the Idempotency-Key of a write, a timeout, the number of retries.</param>
+    /// <param name="cancellationToken">Stops the request and any wait between retries.</param>
+    /// <returns>The API's answer.</returns>
+    public Task<LabelsDeleteResponse> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.SendJsonAsync(Operations.DeleteLabelsById, "/v1/labels/" + Paths.Segment("id", id), null, null, ZuvoSignJson.Context.LabelsDeleteResponse, options, cancellationToken);
 }

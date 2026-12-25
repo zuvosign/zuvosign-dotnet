@@ -60,7 +60,7 @@ public class GeneratedTests
     [Fact]
     public void Every_operation_has_a_named_method()
     {
-        Assert.Equal(48, Operations.All.Count);
+        Assert.Equal(53, Operations.All.Count);
         foreach (var op in Operations.All)
         {
             var type = op.ClientResource.Length == 0 ? typeof(ZuvoSignClient) : typeof(ZuvoSignClient).GetProperty(op.ClientResource)!.PropertyType;

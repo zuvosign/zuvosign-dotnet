@@ -98,6 +98,18 @@ public sealed partial class Envelope
     [JsonPropertyName("reminder_days")]
     public List<double> ReminderDays { get; set; } = new();
 
+    /// <summary>Present once sender notices are open. null: the account's choice.</summary>
+    [JsonPropertyName("notify")]
+    public string? Notify { get; set; }
+
+    /// <summary>Present once sender notices are open. null: the account's choice.</summary>
+    [JsonPropertyName("expiry_warning_days")]
+    public double? ExpiryWarningDays { get; set; }
+
+    /// <summary>Present once sender notices are open. null: the account's choice.</summary>
+    [JsonPropertyName("reminder_hour")]
+    public double? ReminderHour { get; set; }
+
     /// <summary>The created_at field.</summary>
     [JsonPropertyName("created_at")]
     public string CreatedAt { get; set; } = "";
@@ -134,6 +146,10 @@ public sealed partial class Envelope
     [JsonPropertyName("documents")]
     public List<EnvelopeDocument> Documents { get; set; } = new();
 
+    /// <summary>true: the envelope was sent with sender_copy false, so the signed file went only to the people who signed (signed_available stays false for you).</summary>
+    [JsonPropertyName("signed_with_signers")]
+    public bool SignedWithSigners { get; set; }
+
     /// <summary>The recipients field.</summary>
     [JsonPropertyName("recipients")]
     public List<Recipient> Recipients { get; set; } = new();
@@ -141,6 +157,10 @@ public sealed partial class Envelope
     /// <summary>The fields field.</summary>
     [JsonPropertyName("fields")]
     public List<EnvelopeField> Fields { get; set; } = new();
+
+    /// <summary>The envelope's labels, private to your account or team. Present while labels are turned on for your account.</summary>
+    [JsonPropertyName("labels")]
+    public List<EnvelopeLabel>? Labels { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -178,6 +198,10 @@ public sealed partial class EnvelopeDocument
     [JsonPropertyName("signed_available")]
     public bool SignedAvailable { get; set; }
 
+    /// <summary>The number on the certificate of completion (ZV-E-...), once finished.</summary>
+    [JsonPropertyName("certificate_number")]
+    public string? CertificateNumber { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -214,7 +238,7 @@ public sealed partial class Recipient
     [JsonPropertyName("status")]
     public string Status { get; set; } = "";
 
-    /// <summary>The delivery field. One of: "email", "embedded".</summary>
+    /// <summary>The delivery field. One of: "email", "embedded", "in_person".</summary>
     [JsonPropertyName("delivery")]
     public string Delivery { get; set; } = "";
 
@@ -305,6 +329,26 @@ public sealed partial class EnvelopeField
     /// <summary>The filled field.</summary>
     [JsonPropertyName("filled")]
     public bool Filled { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The EnvelopeLabel object of the ZuvoSign API.</summary>
+public sealed partial class EnvelopeLabel
+{
+    /// <summary>The id field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    /// <summary>The color field.</summary>
+    [JsonPropertyName("color")]
+    public string Color { get; set; } = "";
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -654,6 +698,18 @@ public sealed partial class EnvelopesCreateParams
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
 
+    /// <summary>When the account is emailed about this envelope: each (every signature), done (only when everyone is done) or never. A decline and an expiry always email. null: the account's choice. Webhook events are not changed by it.</summary>
+    [JsonPropertyName("notify")]
+    public string? Notify { get; set; }
+
+    /// <summary>Days before the envelope expires that the account is warned by email, once (0: no warning). null: the account's choice (3 by default).</summary>
+    [JsonPropertyName("expiry_warning_days")]
+    public long? ExpiryWarningDays { get; set; }
+
+    /// <summary>The local hour (7 to 20) automatic reminders go at, in the signer's time zone when known, else the account's. Never between 21:00 and 07:00. null: the account's choice (9 by default).</summary>
+    [JsonPropertyName("reminder_hour")]
+    public long? ReminderHour { get; set; }
+
     /// <summary>With application/json. With multipart/form-data, send the files as file parts instead.</summary>
     [JsonPropertyName("documents")]
     public List<EnvelopesCreateParamsDocument>? Documents { get; set; }
@@ -689,6 +745,10 @@ public sealed partial class EnvelopesCreateParams
     /// <summary>The time zone you picked, shown back to you ("Europe/Berlin"). The time itself is send_at.</summary>
     [JsonPropertyName("send_zone")]
     public string? SendZone { get; set; }
+
+    /// <summary>false: the signed file goes only to the people who signed; this API and your website then answer that it is with the signers, while the state, the dates and the certificate number stay readable. You always keep the file you uploaded. Default: your application's choice (a copy for you).</summary>
+    [JsonPropertyName("sender_copy")]
+    public bool? SenderCopy { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -759,6 +819,22 @@ public sealed partial class EnvelopesCreateParamsRecipient
     /// <summary>Pro: the person proves their address with a 6-digit code we email them.</summary>
     [JsonPropertyName("email_code")]
     public bool? EmailCode { get; set; }
+
+    /// <summary>The person's mobile number with its country code, like +12025550123. Open while texts are open for your account (Pro); until then refused.</summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>The person proves it is them with a 6-digit code we text to phone. Open while texts are open for your account.</summary>
+    [JsonPropertyName("sms_code")]
+    public bool? SmsCode { get; set; }
+
+    /// <summary>The signing link is also sent by text to phone. Open while texts are open for your account.</summary>
+    [JsonPropertyName("sms_link")]
+    public bool? SmsLink { get; set; }
+
+    /// <summary>Required with sms_code or sms_link: you confirm the person agreed to get texts about this document.</summary>
+    [JsonPropertyName("sms_consent")]
+    public bool? SmsConsent { get; set; }
 
     /// <summary>For a witness: the index (from 0) of the signer in this list they witness.</summary>
     [JsonPropertyName("witness_for")]
@@ -940,6 +1016,30 @@ public sealed partial class EnvelopesListParams
     [JsonPropertyName("created_before")]
     public string? CreatedBefore { get; set; }
 
+    /// <summary>Only envelopes with this label (lbl_...), or "none" for envelopes without a label. Turned on per account.</summary>
+    [JsonPropertyName("label")]
+    public string? Label { get; set; }
+
+    /// <summary>Sent at or after this time. Turned on per account.</summary>
+    [JsonPropertyName("sent_after")]
+    public string? SentAfter { get; set; }
+
+    /// <summary>Sent before this time. Turned on per account.</summary>
+    [JsonPropertyName("sent_before")]
+    public string? SentBefore { get; set; }
+
+    /// <summary>Completed at or after this time. Turned on per account.</summary>
+    [JsonPropertyName("completed_after")]
+    public string? CompletedAfter { get; set; }
+
+    /// <summary>Completed before this time. Turned on per account.</summary>
+    [JsonPropertyName("completed_before")]
+    public string? CompletedBefore { get; set; }
+
+    /// <summary>A recipient's name or email address, or part of it. Turned on per account.</summary>
+    [JsonPropertyName("person")]
+    public string? Person { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -975,6 +1075,36 @@ public sealed partial class EnvelopesListParams
         if (CreatedBefore is not null)
         {
             query.Add(new KeyValuePair<string, string>("created_before", CreatedBefore));
+        }
+
+        if (Label is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("label", Label));
+        }
+
+        if (SentAfter is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("sent_after", SentAfter));
+        }
+
+        if (SentBefore is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("sent_before", SentBefore));
+        }
+
+        if (CompletedAfter is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("completed_after", CompletedAfter));
+        }
+
+        if (CompletedBefore is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("completed_before", CompletedBefore));
+        }
+
+        if (Person is not null)
+        {
+            query.Add(new KeyValuePair<string, string>("person", Person));
         }
 
         QueryValues.AppendExtension(query, ExtensionData);
@@ -1055,6 +1185,18 @@ public sealed partial class EnvelopesUpdateParams
     /// <summary>Up to 20 keys of your own (letters, digits, dot, dash, underscore; 40 characters), each with a text value of up to 500 characters. Returned as given; never shown to signers.</summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>When the account is emailed about this envelope: each (every signature), done (only when everyone is done) or never. A decline and an expiry always email. null: the account's choice. Webhook events are not changed by it.</summary>
+    [JsonPropertyName("notify")]
+    public string? Notify { get; set; }
+
+    /// <summary>Days before the envelope expires that the account is warned by email, once (0: no warning). null: the account's choice (3 by default).</summary>
+    [JsonPropertyName("expiry_warning_days")]
+    public long? ExpiryWarningDays { get; set; }
+
+    /// <summary>The local hour (7 to 20) automatic reminders go at, in the signer's time zone when known, else the account's. Never between 21:00 and 07:00. null: the account's choice (9 by default).</summary>
+    [JsonPropertyName("reminder_hour")]
+    public long? ReminderHour { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -1145,6 +1287,22 @@ public sealed partial class RecipientsAddParams
     /// <summary>Pro: the person proves their address with a 6-digit code we email them.</summary>
     [JsonPropertyName("email_code")]
     public bool? EmailCode { get; set; }
+
+    /// <summary>The person's mobile number with its country code, like +12025550123. Open while texts are open for your account (Pro); until then refused.</summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>The person proves it is them with a 6-digit code we text to phone. Open while texts are open for your account.</summary>
+    [JsonPropertyName("sms_code")]
+    public bool? SmsCode { get; set; }
+
+    /// <summary>The signing link is also sent by text to phone. Open while texts are open for your account.</summary>
+    [JsonPropertyName("sms_link")]
+    public bool? SmsLink { get; set; }
+
+    /// <summary>Required with sms_code or sms_link: you confirm the person agreed to get texts about this document.</summary>
+    [JsonPropertyName("sms_consent")]
+    public bool? SmsConsent { get; set; }
 
     /// <summary>For a witness: the index (from 0) of the signer in this list they witness.</summary>
     [JsonPropertyName("witness_for")]
@@ -1794,6 +1952,10 @@ public sealed partial class TemplatesSendParams
     /// <summary>Up to 20 keys of your own (letters, digits, dot, dash, underscore; 40 characters), each with a text value of up to 500 characters. Returned as given; never shown to signers.</summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>false: the signed file goes only to the people who signed; this API and your website then answer that it is with the signers, while the state, the dates and the certificate number stay readable. You always keep the file you uploaded. Default: your application's choice (a copy for you).</summary>
+    [JsonPropertyName("sender_copy")]
+    public bool? SenderCopy { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -2878,6 +3040,209 @@ public sealed partial class BrandGetResponse
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
 }
 
+/// <summary>The LabelsListResponse object of the ZuvoSign API.</summary>
+public sealed partial class LabelsListResponse
+{
+    /// <summary>The object field. Always "list".</summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = "";
+
+    /// <summary>The data field.</summary>
+    [JsonPropertyName("data")]
+    public List<LabelsListResponseDataItem> Data { get; set; } = new();
+
+    /// <summary>The has_more field.</summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>The next_cursor field.</summary>
+    [JsonPropertyName("next_cursor")]
+    public string? NextCursor { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The LabelsListResponseDataItem object of the ZuvoSign API.</summary>
+public sealed partial class LabelsListResponseDataItem
+{
+    /// <summary>The id field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    /// <summary>The object field. Always "label".</summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = "";
+
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    /// <summary>The color field. One of: "gray", "blue", "green", "yellow", "orange", "red", "purple", "pink".</summary>
+    [JsonPropertyName("color")]
+    public string Color { get; set; } = "";
+
+    /// <summary>Envelopes of this account that carry it.</summary>
+    [JsonPropertyName("envelopes")]
+    public long Envelopes { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The body of POST /v1/labels.</summary>
+public sealed partial class LabelsCreateParams
+{
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>The color field. One of: "gray", "blue", "green", "yellow", "orange", "red", "purple", "pink".</summary>
+    [JsonPropertyName("color")]
+    public string? Color { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    /// <summary>Sends <paramref name="field"/> as JSON null, for a field where null has a meaning (for example send_at: null cancels a scheduled send). Leave the property itself unset.</summary>
+    /// <param name="field">The field's name as the API spells it, for example send_at.</param>
+    /// <returns>This object, to chain calls.</returns>
+    public LabelsCreateParams WithNull(string field)
+    {
+        (ExtensionData ??= new Dictionary<string, JsonElement>())[field] = JsonValues.Null;
+        return this;
+    }
+}
+
+/// <summary>The LabelsCreateResponse object of the ZuvoSign API.</summary>
+public sealed partial class LabelsCreateResponse
+{
+    /// <summary>The id field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    /// <summary>The object field. Always "label".</summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = "";
+
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    /// <summary>The color field. One of: "gray", "blue", "green", "yellow", "orange", "red", "purple", "pink".</summary>
+    [JsonPropertyName("color")]
+    public string Color { get; set; } = "";
+
+    /// <summary>Envelopes of this account that carry it.</summary>
+    [JsonPropertyName("envelopes")]
+    public long Envelopes { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The body of PATCH /v1/labels/{id}.</summary>
+public sealed partial class LabelsUpdateParams
+{
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>The color field. One of: "gray", "blue", "green", "yellow", "orange", "red", "purple", "pink".</summary>
+    [JsonPropertyName("color")]
+    public string? Color { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    /// <summary>Sends <paramref name="field"/> as JSON null, for a field where null has a meaning (for example send_at: null cancels a scheduled send). Leave the property itself unset.</summary>
+    /// <param name="field">The field's name as the API spells it, for example send_at.</param>
+    /// <returns>This object, to chain calls.</returns>
+    public LabelsUpdateParams WithNull(string field)
+    {
+        (ExtensionData ??= new Dictionary<string, JsonElement>())[field] = JsonValues.Null;
+        return this;
+    }
+}
+
+/// <summary>The LabelsUpdateResponse object of the ZuvoSign API.</summary>
+public sealed partial class LabelsUpdateResponse
+{
+    /// <summary>The id field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    /// <summary>The object field. Always "label".</summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = "";
+
+    /// <summary>The name field.</summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = "";
+
+    /// <summary>The color field. One of: "gray", "blue", "green", "yellow", "orange", "red", "purple", "pink".</summary>
+    [JsonPropertyName("color")]
+    public string Color { get; set; } = "";
+
+    /// <summary>Envelopes of this account that carry it.</summary>
+    [JsonPropertyName("envelopes")]
+    public long Envelopes { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The LabelsDeleteResponse object of the ZuvoSign API.</summary>
+public sealed partial class LabelsDeleteResponse
+{
+    /// <summary>The id field.</summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = "";
+
+    /// <summary>The object field. Always "label".</summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = "";
+
+    /// <summary>The deleted field.</summary>
+    [JsonPropertyName("deleted")]
+    public bool Deleted { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+}
+
+/// <summary>The body of POST /v1/envelopes/{id}/labels.</summary>
+public sealed partial class EnvelopesSetLabelsParams
+{
+    /// <summary>Label ids to put on the envelope (at most 10 labels on one envelope).</summary>
+    [JsonPropertyName("add")]
+    public List<string>? Add { get; set; }
+
+    /// <summary>Label ids to take off.</summary>
+    [JsonPropertyName("remove")]
+    public List<string>? Remove { get; set; }
+
+    /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; set; }
+
+    /// <summary>Sends <paramref name="field"/> as JSON null, for a field where null has a meaning (for example send_at: null cancels a scheduled send). Leave the property itself unset.</summary>
+    /// <param name="field">The field's name as the API spells it, for example send_at.</param>
+    /// <returns>This object, to chain calls.</returns>
+    public EnvelopesSetLabelsParams WithNull(string field)
+    {
+        (ExtensionData ??= new Dictionary<string, JsonElement>())[field] = JsonValues.Null;
+        return this;
+    }
+}
+
 /// <summary>What every webhook event has. Switch on the type of the object (EnvelopeCompletedEvent and the others) or on Type.</summary>
 public abstract partial class WebhookEvent
 {
@@ -2985,6 +3350,10 @@ public sealed partial class EnvelopeSentEventDataRecipient
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -3040,6 +3409,10 @@ public sealed partial class EnvelopeViewedEventDataRecipient
     /// <summary>The id field.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -3097,6 +3470,10 @@ public sealed partial class EnvelopeSignedEventDataRecipient
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -3152,6 +3529,10 @@ public sealed partial class EnvelopeCompletedEventDataRecipient
     /// <summary>The id field.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -3209,6 +3590,10 @@ public sealed partial class EnvelopeDeclinedEventDataRecipient
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -3264,6 +3649,10 @@ public sealed partial class EnvelopeVoidedEventDataRecipient
     /// <summary>The id field.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -3321,6 +3710,10 @@ public sealed partial class EnvelopeExpiredEventDataRecipient
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
 
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
+
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtensionData { get; set; }
@@ -3376,6 +3769,10 @@ public sealed partial class RecipientDeliveryFailedEventDataRecipient
     /// <summary>The id field.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
@@ -3440,6 +3837,10 @@ public sealed partial class RecipientReplacedEventDataRecipient
     /// <summary>The id field.</summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    /// <summary>Only for a person who signs in person on the sender's device. One of: "in_person".</summary>
+    [JsonPropertyName("delivery")]
+    public string? Delivery { get; set; }
 
     /// <summary>Fields this version of the library does not name yet: kept as they came, and sent as they are.</summary>
     [JsonExtensionData]
