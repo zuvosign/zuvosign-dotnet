@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (23 Dec 2026)
+## 0.1.0 (27 Dec 2026)
 
 - First release of the .NET client, made from the API's OpenAPI document (2026-12-17).
 - Every `/v1` route as a typed async method: envelopes, recipients, templates, verify, events, webhook endpoints,
