@@ -3,8 +3,8 @@ name: publish
 # Publishes ZuvoSign and ZuvoSign.Extensions.DependencyInjection to nuget.org with trusted publishing (no API key is
 # stored) when a release is published in the SDK's own public repository (github.com/zuvosign/zuvosign-dotnet). The
 # tag must equal the Version in Directory.Build.props. On nuget.org: a trusted publishing policy for repository owner
-# zuvosign, repository zuvosign-dotnet, workflow file publish.yml, environment nuget (see SUBMIT.md). NUGET_USER is
-# the nuget.org profile name (not an email address), kept as a secret of the nuget environment as NuGet's docs advise.
+# zuvosign, repository zuvosign-dotnet, workflow file publish.yml, environment nuget (see SUBMIT.md). The user
+# below is the public nuget.org profile name, not a key.
 on:
   release:
     types: [published]
@@ -66,7 +66,7 @@ jobs:
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
         with:
-          user: ${{ secrets.NUGET_USER }}
+          user: zuvosign
       # The .snupkg next to each .nupkg goes to the symbol server in the same push.
       - name: Push to nuget.org
         env:
